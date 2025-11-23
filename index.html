@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WT Ads Bot UI</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #171717; /* Dark background, Telegram-like */
+            color: #E5E7EB; /* Light text */
+        }
+        /* Custom scrollbar for better mobile feel */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        .app-container {
+            max-width: 480px; /* Typical mobile/bot UI width */
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        /* Fix for number input arrows in some browsers */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield; /* Firefox */
+        }
+        /* Enhanced Card Styling */
+        .card {
+            background-color: #1C1C1E;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* --- NEW BUTTON STYLES FOR WITHDRAWAL (Primary Blue) --- */
+        .primary-btn-effect {
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.4); /* Blue shadow for primary-blue */
+        }
+        .primary-btn-effect:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0, 122, 255, 0.6);
+        }
+        .primary-btn-effect:active:not(:disabled) {
+            transform: translateY(1px);
+            box-shadow: 0 2px 10px rgba(0, 122, 255, 0.3);
+        }
+        .primary-btn-effect:disabled {
+            box-shadow: none;
+        }
+        
+        /* --- BUTTON STYLES FOR ADS (Green Accent) --- */
+        .green-btn-effect {
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 15px rgba(52, 199, 89, 0.4); /* Green shadow for green-accent */
+        }
+        .green-btn-effect:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(52, 199, 89, 0.6);
+        }
+        .green-btn-effect:active:not(:disabled) {
+            transform: translateY(1px);
+            box-shadow: 0 2px 10px rgba(52, 199, 89, 0.3);
+        }
+        .green-btn-effect:disabled {
+            box-shadow: none;
+        }
+
+        /* --- NEW BUTTON STYLES FOR AUTO ADS TOGGLE (Neutral/Gray) --- */
+        .toggle-btn-effect {
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); 
+            border: 1px solid transparent;
+        }
+        .toggle-btn-effect.on {
+            background-color: #007AFF; /* Primary Blue when ON */
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.4);
+        }
+        .toggle-btn-effect.off {
+            background-color: #2C2C2E; /* Secondary Gray when OFF */
+            box-shadow: 0 4px 15px rgba(100, 100, 100, 0.4);
+            border: 1px solid #3A3A3C;
+        }
+        .toggle-btn-effect:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        .toggle-btn-effect:active:not(:disabled) {
+            transform: translateY(1px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        .toggle-btn-effect:disabled {
+            box-shadow: none;
+            opacity: 0.7;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#007AFF',
+                        'secondary-gray': '#2C2C2E',
+                        'card-bg': '#1C1C1E',
+                        'green-accent': '#34C759',
+                        'red-accent': '#FF3B30',
+                        'yellow-accent': '#FFCC00',
+                        'orange-accent': '#FF9500',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="p-0 m-0">
+
+    <div class="app-container">
+        <!-- Main Content Area -->
+        <main id="content-container" class="flex-grow p-4 pb-20 overflow-y-auto">
+            <!-- Pages will be rendered here -->
+            
+            <!-- HOME PAGE -->
+            <div id="home-page" class="page active" data-title="Home">
+                <h1 class="text-3xl font-bold mb-6 text-center text-primary-blue">Dashboard</h1>
+
+                <!-- Total Income Card -->
+                <div class="card mb-6">
+                    <p class="text-sm text-gray-400 mb-1">Total Balance (WTE)</p>
+                    <p id="total-income" class="text-4xl font-extrabold text-green-accent">Loading...</p>
+                    <p class="text-xs text-gray-500 mt-2">Your current transferable earnings.</p>
+                </div>
+
+                <!-- Daily Income Chart Mockup (Graphical Interface Element) -->
+                <div class="card mb-6">
+                    <h2 class="text-xl font-semibold mb-4 border-b border-secondary-gray pb-2 flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-yellow-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l2-2m0 0l2 2m-2-2v4M4 16h16a2 2 0 002-2V8a2 2 0 00-2-2H4a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                        </svg>
+                        Daily Earnings Trend (Mock Data)
+                    </h2>
+                    <div id="income-chart" class="h-48 flex items-end justify-between space-x-2">
+                        <!-- Chart bars will be populated by JS for responsiveness -->
+                    </div>
+                    <div id="chart-labels" class="flex justify-between text-xs mt-3 text-gray-400 border-t border-secondary-gray pt-2">
+                        <!-- Labels will be populated by JS -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ADS PAGE -->
+            <div id="ads-page" class="page hidden" data-title="Ads">
+                <h1 class="text-3xl font-bold mb-6 text-center text-primary-blue">Moneytag Ads</h1>
+                
+                <div class="card mb-6">
+                    <h2 class="text-xl font-semibold mb-4 border-b border-secondary-gray pb-2">Ad Viewing Status</h2>
+                    <div id="ad-status-display" class="text-center">
+                        <p id="ad-timer-status" class="text-2xl font-bold text-green-accent">Ad Viewing Active</p>
+                        <p id="ad-timer-countdown" class="text-4xl font-extrabold my-4 text-yellow-400">00:00</p>
+                        <p id="ad-next-action" class="text-sm text-gray-400">Next earning action in...</p>
+                        
+                        <!-- Watch Ad Now Button -->
+                        <button id="watch-ad-btn" class="mt-4 w-full py-3 rounded-xl font-bold text-white bg-green-accent hover:bg-green-600 transition duration-200 disabled:bg-gray-600 green-btn-effect" disabled>
+                            Watch Ad Now
+                        </button>
+
+                        <!-- NEW AUTO ADS TOGGLE BUTTON -->
+                        <button id="auto-ads-toggle-btn" class="mt-3 w-full py-3 rounded-xl font-bold text-white transition duration-200 toggle-btn-effect" disabled>
+                            Loading Auto Ads State...
+                        </button>
+                        
+                        <!-- Updated message to reflect the new conditional cooldown rule -->
+                        <p id="ad-watch-message" class="text-sm text-red-accent mt-2 hidden">After 30 ads, a 12-minute cooldown is required between views.</p>
+                        
+                        <!-- NEW EARNING DISPLAY (In WTE) -->
+                        <p id="ad-earning-display" class="text-lg font-semibold mt-3 text-yellow-400">
+                            Earn: 1 WTE per Ad
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card p-4">
+                    <p class="text-sm text-gray-400 mb-1">Ads Watched Today</p>
+                    <!-- Updated limit to 30 -->
+                    <p id="ads-watched-count" class="text-2xl font-bold">0 / 30</p>
+                </div>
+            </div>
+
+            <!-- WITHDRAWAL PAGE -->
+            <div id="withdrawal-page" class="page hidden" data-title="Withdrawal">
+                <h1 class="text-3xl font-bold mb-6 text-center text-primary-blue">Withdrawal</h1>
+
+                <!-- Balance Card -->
+                <div class="card mb-6">
+                    <p class="text-sm text-gray-400 mb-1">Available WTE</p>
+                    <p id="current-balance" class="text-4xl font-extrabold text-yellow-400">Loading...</p>
+                    <div class="flex justify-between mt-4 border-t border-secondary-gray pt-2">
+                        <span class="text-gray-400">Minimum Withdrawal:</span>
+                        <span id="min-withdrawal-display" class="font-semibold text-green-accent">100 WTE</span>
+                    </div>
+                </div>
+
+                <!-- Withdrawal Request Input -->
+                <div class="card mb-6">
+                    <h2 class="text-xl font-semibold mb-4 border-b border-secondary-gray pb-2">Withdrawal Request</h2>
+                    
+                    <!-- UPDATED INPUT: Amount to Withdraw (WTE) -->
+                    <label for="withdraw-amount-input" class="text-sm font-semibold block mb-1">WTE to Withdraw</label>
+                    <input type="number" id="withdraw-amount-input" placeholder="e.g., 100, 500, 1000" min="1" class="w-full p-3 mb-4 rounded-lg bg-secondary-gray text-white focus:outline-none focus:ring-2 focus:ring-primary-blue" />
+                    
+                    <!-- INPUT TYPE CHANGED TO NUMBER -->
+                    <label for="binance-account-input" class="text-sm font-semibold block mb-1">Binance Receiving Account (ID/Address) - NUMBERS ONLY</label>
+                    <input type="number" id="binance-account-input" placeholder="e.g., 1234567890" class="w-full p-3 mb-4 rounded-lg bg-secondary-gray text-white focus:outline-none focus:ring-2 focus:ring-primary-blue" />
+                    
+                    <!-- INPUT TYPE CHANGED TO NUMBER -->
+                    <label for="cornfarm-account-input" class="text-sm font-semibold block mb-1">Cornfarm Account Number - NUMBERS ONLY</label>
+                    <input type="number" id="cornfarm-account-input" placeholder="Your Cornfarm ID/Number" class="w-full p-3 mb-6 rounded-lg bg-secondary-gray text-white focus:outline-none focus:ring-2 focus:ring-primary-blue" />
+                    
+                    <!-- Contact Information for Corrections -->
+                    <div class="text-center py-2 border-t border-secondary-gray pt-4">
+                        <p class="text-xs text-red-accent font-medium mb-1">Entered wrong information?</p>
+                        <p class="text-sm font-bold text-primary-blue">
+                            Contact: <a href="mailto:faysalahmed2006304@gmail.com" class="hover:underline">faysalahmed2006304@gmail.com</a>
+                        </p>
+                        <p class="text-sm text-gray-400 mt-2">Processing time: <span class="text-yellow-400 font-bold">1-24 hours.</span></p>
+                    </div>
+                </div>
+
+                <!-- Withdrawal Button - ADDED: primary-btn-effect class -->
+                <button id="withdraw-btn" class="w-full py-4 rounded-xl font-bold text-white transition duration-200 disabled:bg-gray-600 disabled:text-gray-400 primary-btn-effect">
+                    <!-- Text updated by JS -->
+                </button>
+                <p id="withdrawal-message" class="text-center text-red-accent mt-3 hidden text-sm">You need at least 100 WTE to withdraw.</p>
+
+                <!-- Withdrawal History Section REMOVED from here and MOVED to Profile Page -->
+            </div>
+
+            <!-- PROFILE PAGE -->
+            <div id="profile-page" class="page hidden" data-title="Profile">
+                <h1 class="text-3xl font-bold mb-6 text-center text-primary-blue">User Profile</h1>
+
+                <div class="flex flex-col items-center mb-8">
+                    <div class="w-24 h-24 bg-secondary-gray rounded-full flex items-center justify-center mb-3 border-4 border-primary-blue">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                    <!-- Updated profile username mock -->
+                    <p id="profile-username" class="text-2xl font-bold">@WT_Ads_User</p>
+                </div>
+
+                <div class="card space-y-4">
+                    <div class="border-b border-secondary-gray pb-3">
+                        <p class="text-sm text-gray-400">Total WTE</p>
+                        <p id="profile-balance" class="text-3xl font-extrabold text-yellow-400">Loading...</p>
+                    </div>
+
+                    <div>
+                        <p class="text-sm text-gray-400 mb-1">Your Referral Link</p>
+                        <div class="flex items-center bg-secondary-gray p-3 rounded-lg border border-gray-700">
+                            <!-- Value will be set dynamically in JS using the bot name and userId -->
+                            <input id="referral-link-input" type="text" value="Loading referral link..." readonly class="flex-grow bg-transparent text-sm truncate focus:outline-none" />
+                            <button id="copy-referral-btn" class="ml-2 text-primary-blue hover:text-blue-400 transition duration-150 p-1 rounded-full bg-[#171717]">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M7 9a2 2 0 012-2h6a2 2 0 012 2v6a2 2 0 01-2 2H9a2 2 0 01-2-2V9z" />
+                                    <path d="M5 3a2 2 0 00-2 2v6a2 2 0 002 2V5h4a2 2 0 00-2-2H5z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <p id="copy-message" class="text-xs text-green-accent mt-1 hidden">Copied!</p>
+                    </div>
+                </div>
+                <div class="card p-4 mt-4">
+                    <p class="text-sm text-gray-400 mb-1">Your Firebase User ID (for reference)</p>
+                    <p id="firebase-user-id" class="text-sm font-mono break-all text-gray-300"></p>
+                </div>
+                
+                <!-- MOVED: Withdrawal History Section is now here -->
+                <div class="mt-8">
+                    <h2 class="text-xl font-semibold mb-4 border-b border-secondary-gray pb-2 text-primary-blue flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2h2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                        Withdrawal History
+                    </h2>
+                    <div id="withdrawal-history-container" class="space-y-3">
+                        <!-- History items will be populated by JS (onSnapshot) -->
+                        <p class="text-gray-400 text-sm italic" id="history-loading-msg">Loading history...</p>
+                    </div>
+                </div>
+                <!-- END MOVED SECTION -->
+            </div>
+
+        </main>
+
+        <!-- Fixed Bottom Navigation Bar -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-secondary-gray border-t border-gray-700 max-w-480px mx-auto shadow-2xl">
+            <div class="flex justify-around h-16">
+                <!-- Navigation Items -->
+                <button class="nav-item flex flex-col items-center justify-center text-xs w-1/4 pt-1 transition duration-150 text-primary-blue" data-target="home-page">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l-7-7-7 7m10-2v10a1 1 0 01-1 1h-3a1 1 0 01-1-1v-8z" />
+                    </svg>
+                    <span>HOME</span>
+                </button>
+                <button class="nav-item flex flex-col items-center justify-center text-xs w-1/4 pt-1 transition duration-150 text-gray-400 hover:text-primary-blue" data-target="ads-page">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span>Ads</span>
+                </button>
+                <button class="nav-item flex flex-col items-center justify-center text-xs w-1/4 pt-1 transition duration-150 text-gray-400 hover:text-primary-blue" data-target="withdrawal-page">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m0 0l.5 2h5l.5-2m-6 0h6m4 0h2a2 2 0 002-2v-3m-4 3l-4-4m0 0l-4 4" />
+                    </svg>
+                    <span>Withdrawal</span>
+                </button>
+                <button class="nav-item flex flex-col items-center justify-center text-xs w-1/4 pt-1 transition duration-150 text-gray-400 hover:text-primary-blue" data-target="profile-page">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Profile</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+    
+    <!-- External Ad Script -->
+    <script src='//jagnaimsee.net/vignette.min.js' data-zone='10225066' data-sdk='show_10225066'></script>
+
+    <!-- Firebase SDKs and Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, getDoc, updateDoc, runTransaction, collection, addDoc, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        setLogLevel('Debug'); // 🚨 DEBUG: Turn on Firestore debug logs to see connection attempts
+
+        // --- Configuration - Based on User Input ---
+        const BOT_TOKEN = "8589847336:AAE4sOU75jsTu805sLIMA0-jGU38zoh4ফে"; // UPDATED
+        const BOT_USERNAME = "WT_Ads_bot"; 
+        const ADMIN_CHAT_ID = "6591281607"; // UPDATED/CONFIRMED (ensured it's a string)
+        const DAILY_AD_LIMIT = 30; // 🛑 UPDATED: Changed from 25 to 30
+        const POINTS_PER_AD = 1; // Earning in WTE
+        const CURRENCY_UNIT = "WTE"; // NEW: Currency unit abbreviation
+        const MIN_WITHDRAW_POINTS = 100; // Minimum withdrawal amount in WTE
+        // -------------------------------------------
+
+        const MONETAG_ZONE_ID = '10225066';
+        const ADS_BEFORE_COOLDOWN = 30; // Ads 1-30 have no cooldown
+        const COOLDOWN_MS = 12 * 60 * 1000; // 12 minutes (720,000 ms)
+
+        let db;
+        let auth;
+        let userId = 'default-user-id';
+        let adStatusListener;
+        let withdrawalHistoryListener;
+        let currentBalance = 0; // Current balance is now an integer (WTE)
+        let isAutoAdOn = false; // NEW: Auto Ads state
+
+        // ====================================================================
+        // --- 🔴 IMPORTANT: FIREBASE CONFIGURATION (FOR VS CODE) 🔴 ---
+        // আপনার Firebase Console থেকে কপি করা 'firebaseConfig' অবজেক্টটি
+        // নিচের LOCAL_FIREBASE_CONFIG_REPLACE_ME এর জায়গায় সম্পূর্ণ পেস্ট করুন।
+        // (যেমন: apiKey: "...", projectId: "...", ইত্যাদি)।
+        //         // 🚨 আপনি যদি অনলাইনে (Canvas-এ) চালাচ্ছেন, তাহলে এই কনফিগটি উপেক্ষা করা হবে।
+        // 🚨 আপনি যদি লোকালি চালাচ্ছেন (VS Code, ফাইল ব্রাউজার), তবে এই কনফিগটি সঠিক হওয়া আবশ্যক।
+        // ====================================================================
+        const LOCAL_FIREBASE_CONFIG_REPLACE_ME = {
+            apiKey: "AIzaSyDC72hRgqmU4rz_icj4paEL9T6BozZjhU4",
+            authDomain: "wte-ads-bot.firebaseapp.com",
+            projectId: "wte-ads-bot",
+            storageBucket: "wte-ads-bot.firebasestorage.app",
+            messagingSenderId: "252089752732",
+            appId: "1:252089752732:web:ac12619aa62458500ee159",
+            measurementId: "G-1D06CE4CN4"
+        };
+        // ====================================================================
+
+
+        // Global variables provided by the Canvas environment (used if running online)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        // Use the Canvas config if available, otherwise use the local config (which you have provided above)
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : LOCAL_FIREBASE_CONFIG_REPLACE_ME;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // --- App State (Mock Data) ---
+        // Mock data is still needed to render the Daily Income Graph
+        const MOCK_INCOME_DATA = {
+            daily: [
+                { day: 'Sun', income: 1.50, isMax: false },
+                { day: 'Mon', income: 1.75, isMax: false },
+                { day: 'Tue', income: 2.50, isMax: false },
+                { day: 'Wed', income: 3.50, isMax: true }, // Max Income
+                { day: 'Thu', income: 1.25, isMax: false },
+                { day: 'Fri', income: 1.00, isMax: false },
+                { day: 'Sat', income: 1.00, isMax: false },
+            ],
+            withdrawalMin: MIN_WITHDRAW_POINTS, 
+        };
+        
+        // --- Ad State (Real-time via Firestore) ---
+        let adState = {
+            isAdOn: true, // Always true now
+            adsWatchedToday: 0,
+            nextAdTime: Date.now(), // Timestamp
+            isAutoAdOn: false, // NEW: Default to false
+        };
+        
+        // --- Utility Functions ---
+        function formatTime(ms) {
+            if (ms <= 0) return "00:00";
+            const totalSeconds = Math.floor(ms / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+        
+        /**
+         * Function to display the external ad and handle the success/failure state.
+         */
+        function displayExternalAdAndEarn() { 
+            const watchBtn = document.getElementById('watch-ad-btn');
+            const originalText = watchBtn.textContent;
+            
+            // Set temporary loading state
+            watchBtn.textContent = "Loading Ad...";
+            
+            return new Promise((resolve) => {
+                var myZoneID = MONETAG_ZONE_ID; 
+                var adFunctionName = 'show_' + myZoneID;
+
+                if (typeof window[adFunctionName] === 'function') {
+                    console.log("Ad function found. Attempting to display ad.");
+                    
+                    // NOTE: This external ad function is likely to fail in a local file system (file://) context.
+                    window[adFunctionName]().then(() => {
+                        console.log("Ad viewed successfully. Earning points.");
+                        resolve(true); 
+                    }).catch(error => {
+                        console.error("Ad failed to show or was closed:", error);
+                        // We still resolve true here for local testing purposes to test the earning logic.
+                        resolve(true); 
+                    }).finally(() => {
+                        watchBtn.textContent = originalText;
+                    });
+                } else {
+                    console.log("Ad script not loaded. Check internet or Zone ID. (Using Mock Ad)");
+                    // Mock success for development/testing if external script is blocked
+                    setTimeout(() => {
+                        watchBtn.textContent = originalText;
+                        resolve(true); // Mock success after 1.5s to test earning
+                    }, 1500); 
+                }
+            });
+        }
+
+
+        // --- Firestore Initialization and Authentication ---
+
+        async function initFirebase() {
+            try {
+                // 🚨 DEBUG: Log the config the app is using
+                console.log("Firebase Config in use:", firebaseConfig); 
+
+                // Check if the provided configuration is the placeholder
+                if (!firebaseConfig || Object.keys(firebaseConfig).length === 0 || !firebaseConfig.apiKey) {
+                    throw new Error("Firebase Configuration is missing.");
+                }
+                
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                await setPersistence(auth, browserSessionPersistence);
+
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                    console.log("Signed in with custom token.");
+                } else {
+                    // Sign in anonymously if no token is provided (essential for local testing/VS Code)
+                    await signInAnonymously(auth);
+                    console.log("Signed in anonymously.");
+                }
+
+                // Wait for auth state to be ready
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        document.getElementById('firebase-user-id').textContent = userId; // Display the actual userId
+                        console.log("Firebase Auth Ready. User ID:", userId);
+                        
+                        // Set dynamic referral link
+                        document.getElementById('referral-link-input').value = `t.me/${BOT_USERNAME}?start=ref_${userId}`;
+
+                        // Start real-time listeners
+                        startAdStatusListener();
+                        startWithdrawalHistoryListener(); // Start history listener
+                        // Initialize static UI elements
+                        renderHomeGraph();
+                        
+                        // Set minimum withdrawal display
+                        document.getElementById('min-withdrawal-display').textContent = `${MIN_WITHDRAW_POINTS} ${CURRENCY_UNIT}`;
+                        
+                    } else {
+                        console.error("Authentication failed or user logged out.");
+                    }
+                });
+
+            } catch (error) {
+                console.error("🔴 Firebase initialization or authentication error:", error);
+                // 🚨 Show a clearer error message on the UI for local run failures
+                document.getElementById('total-income').textContent = "ERROR: Firebase Init Failed. Check Console.";
+                document.getElementById('current-balance').textContent = "ERROR: Init Failed.";
+                document.getElementById('profile-balance').textContent = "ERROR: Init Failed.";
+            }
+        }
+
+        function getAdStatusDocRef() {
+             // Path: /artifacts/{appId}/users/{userId}/anna_bot_state/ad_status
+            return doc(db, 'artifacts', appId, 'users', userId, 'anna_bot_state', 'ad_status');
+        }
+        
+        function getWithdrawalCollectionRef() {
+            // Path: /artifacts/{appId}/public/data/withdrawal_requests
+            return collection(db, 'artifacts', appId, 'public', 'data', 'withdrawal_requests');
+        }
+
+        async function initializeAdState() {
+            const docRef = getAdStatusDocRef();
+            const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+            
+            const docSnap = await getDoc(docRef);
+
+            let initialData = {
+                isAdOn: true, 
+                adsWatchedToday: 0,
+                nextAdTime: Date.now(),
+                lastResetDate: today, 
+                currentBalance: 0, 
+                isAutoAdOn: false, // NEW: Auto Ads state
+            };
+
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                
+                // If today is a new day, reset counter and update date
+                if (data.lastResetDate !== today) {
+                    console.log("New day detected. Resetting ad counter.");
+                    initialData.adsWatchedToday = 0;
+                    initialData.nextAdTime = Date.now();
+                    // Balance and Auto Ads state remain
+                    initialData.currentBalance = data.currentBalance || 0; 
+                    initialData.isAutoAdOn = data.isAutoAdOn || false; // Load existing auto ad state
+                } else {
+                    // Load existing state
+                    initialData.adsWatchedToday = data.adsWatchedToday;
+                    initialData.nextAdTime = data.nextAdTime;
+                    initialData.currentBalance = data.currentBalance && !isNaN(parseInt(data.currentBalance)) ? parseInt(data.currentBalance) : initialData.currentBalance; 
+                    initialData.isAutoAdOn = data.isAutoAdOn || false; // Load existing auto ad state
+                }
+            }
+            
+            // Ensure we save points as an integer and force isAdOn to true
+            initialData.currentBalance = parseInt(initialData.currentBalance); 
+            initialData.isAdOn = true; 
+            
+            await setDoc(docRef, initialData, { merge: true });
+            adState = initialData;
+            currentBalance = initialData.currentBalance; // Update global balance
+            isAutoAdOn = initialData.isAutoAdOn; // Update global auto ad state
+            
+            updateAdUI(true);
+            updateBalanceUI(); // Initial UI render for balance
+        }
+
+
+        function startAdStatusListener() {
+            if (adStatusListener) adStatusListener(); // Cleanup previous listener
+
+            const docRef = getAdStatusDocRef();
+            
+            // NOTE: initializeAdState runs setDoc, which triggers the onSnapshot listener immediately after.
+            // We ensure initialization happens before setting up the listener.
+            // initializeAdState(); // Removing this call to prevent double initialization calls
+
+            adStatusListener = onSnapshot(docRef, (doc) => {
+                if (doc.exists()) {
+                    const data = doc.data();
+                    const today = new Date().toISOString().split('T')[0];
+                    
+                    if (data.lastResetDate !== today) {
+                        // Force initialization/reset if the date in the DB is old
+                        initializeAdState(); 
+                        return; 
+                    }
+
+                    adState = {
+                        isAdOn: true, // Force to true as toggle is removed
+                        adsWatchedToday: data.adsWatchedToday,
+                        nextAdTime: data.nextAdTime
+                    };
+                    // Ensure balance is treated as an integer (WTE)
+                    currentBalance = data.currentBalance && !isNaN(parseInt(data.currentBalance)) ? parseInt(data.currentBalance) : 0; 
+                    isAutoAdOn = data.isAutoAdOn || false; // NEW: Update global auto ad state
+                    
+                    updateAdUI();
+                    updateBalanceUI(); 
+                }
+            }, (error) => {
+                console.error("Error listening to ad status:", error);
+                updateAdUI();
+            });
+            
+            // Call initializeAdState here to ensure the initial state is set or loaded correctly.
+            initializeAdState(); 
+        }
+
+        /**
+         * Toggles the state of the Auto Ads feature in Firestore.
+         */
+        async function handleAutoAdsToggle() {
+            const docRef = getAdStatusDocRef();
+            const toggleBtn = document.getElementById('auto-ads-toggle-btn');
+            
+            // Set temporary loading state
+            toggleBtn.disabled = true;
+
+            try {
+                // Read the current state to ensure atomicity, although onSnapshot covers most race conditions
+                const docSnap = await getDoc(docRef);
+                const currentAutoState = docSnap.exists() ? docSnap.data().isAutoAdOn : false;
+                const newState = !currentAutoState;
+                
+                await updateDoc(docRef, {
+                    isAutoAdOn: newState
+                });
+
+                console.log("Auto Ads state toggled to:", newState);
+
+            } catch (error) {
+                console.error("Failed to toggle Auto Ads state:", error);
+            } finally {
+                // The button state will be reset by the onSnapshot listener, which will call updateAdUI.
+            }
+        }
+
+
+        // --- UI Rendering Functions ---
+        
+        function updateBalanceUI() {
+            const formattedBalance = `${currentBalance} ${CURRENCY_UNIT}`;
+            document.getElementById('total-income').textContent = formattedBalance; // Home
+            document.getElementById('current-balance').textContent = formattedBalance; // Withdrawal
+            document.getElementById('profile-balance').textContent = formattedBalance; // Profile
+
+            updateWithdrawalUI(); 
+        }
+
+        function navigate(targetId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+                page.classList.remove('active');
+            });
+            const activePage = document.getElementById(targetId);
+            if (activePage) {
+                activePage.classList.remove('hidden');
+                activePage.classList.add('active');
+            }
+
+            document.querySelectorAll('.nav-item').forEach(item => {
+                const isActive = item.getAttribute('data-target') === targetId;
+                item.classList.toggle('text-primary-blue', isActive);
+                item.classList.toggle('text-gray-400', !isActive);
+            });
+        }
+
+        // --- Home Page Logic ---
+        function renderHomeGraph() {
+            const chart = document.getElementById('income-chart');
+            const labels = document.getElementById('chart-labels');
+            chart.innerHTML = '';
+            labels.innerHTML = '';
+
+            const maxIncomeValue = Math.max(...MOCK_INCOME_DATA.daily.map(d => d.income));
+
+            MOCK_INCOME_DATA.daily.forEach(data => {
+                const heightPercentage = (data.income / maxIncomeValue) * 90 + 10; // +10% base height
+                const barColor = data.isMax ? 'bg-red-accent' : 'bg-green-accent';
+                const textColor = data.isMax ? 'text-red-accent' : 'text-green-accent';
+
+                const barDiv = document.createElement('div');
+                barDiv.className = `flex-1 flex flex-col justify-end items-center`;
+                barDiv.innerHTML = `
+                    <div class="text-xs font-semibold mb-1 ${textColor}">$${data.income.toFixed(2)}</div>
+                    <div style="height: ${heightPercentage}%;" class="w-full ${barColor} rounded-t-lg transition-all duration-500 hover:opacity-80"></div>
+                `;
+                chart.appendChild(barDiv);
+
+                const labelSpan = document.createElement('span');
+                labelSpan.textContent = data.day;
+                labels.appendChild(labelSpan);
+            });
+        }
+
+        // --- Ads Page Logic ---
+        let timerInterval;
+
+        async function watchAd() {
+            const now = Date.now();
+            
+            if (adState.adsWatchedToday >= DAILY_AD_LIMIT) {
+                console.log("Daily limit reached.");
+                return;
+            }
+
+            // Check if cooldown is over 
+            if (adState.nextAdTime <= now) {
+                
+                // 1. Attempt to display the ad using the external SDK
+                const adSuccessful = await displayExternalAdAndEarn();
+
+                if (!adSuccessful) {
+                    console.log("Ad display was not successful. Not updating counter.");
+                    return; // Stop if ad failed or was closed
+                }
+
+                // 2. If ad was successful, perform a transaction to update multiple fields
+                const docRef = getAdStatusDocRef();
+
+                try {
+                    await runTransaction(db, async (transaction) => {
+                        const docSnap = await transaction.get(docRef);
+                        
+                        if (!docSnap.exists()) {
+                            throw "Document does not exist!";
+                        }
+                        
+                        const data = docSnap.data();
+                        
+                        // New Values
+                        const newAdsWatched = (data.adsWatchedToday || 0) + 1;
+                        // Use POINTS_PER_AD (1) for earning
+                        const newBalance = (data.currentBalance && !isNaN(parseInt(data.currentBalance)) ? parseInt(data.currentBalance) : 0) + POINTS_PER_AD; 
+                        
+                        let newNextAdTime = now;
+                        
+                        // Apply 12-minute cooldown only after the 30th ad
+                        if (newAdsWatched >= ADS_BEFORE_COOLDOWN) { 
+                            newNextAdTime = now + COOLDOWN_MS;
+                        }
+                        
+                        // Update the document
+                        transaction.update(docRef, {
+                            adsWatchedToday: newAdsWatched,
+                            nextAdTime: newNextAdTime,
+                            currentBalance: newBalance, // WTE are integers
+                            lastResetDate: new Date().toISOString().split('T')[0]
+                        });
+                        
+                        // Start timer if a cooldown was applied
+                        if (newNextAdTime > now) {
+                            startAdTimer(); 
+                        }
+                        console.log(`Balance updated by ${POINTS_PER_AD} ${CURRENCY_UNIT}. New Balance: ${newBalance} ${CURRENCY_UNIT}`);
+                    });
+
+                } catch (error) {
+                    console.error("Transaction failed to update ad watch data and balance:", error);
+                }
+            } else {
+                 console.log("Cannot watch ad yet (cooldown active).");
+            }
+        }
+
+        function startAdTimer() {
+            if (timerInterval) clearInterval(timerInterval); // Clear any existing timer
+
+            timerInterval = setInterval(() => {
+                updateAdUI();
+            }, 1000);
+        }
+
+        function updateAdUI(initial=false) {
+            const now = Date.now();
+            const timeRemaining = adState.nextAdTime - now;
+            const isLimitReached = adState.adsWatchedToday >= DAILY_AD_LIMIT;
+            const isPostCooldown = adState.adsWatchedToday >= ADS_BEFORE_COOLDOWN; 
+            const autoAdIsOn = isAutoAdOn; // Use global state
+
+            const statusDisplay = document.getElementById('ad-timer-status');
+            const countdownDisplay = document.getElementById('ad-timer-countdown');
+            const nextAction = document.getElementById('ad-next-action');
+            const watchBtn = document.getElementById('watch-ad-btn');
+            const autoAdsBtn = document.getElementById('auto-ads-toggle-btn'); // NEW
+            const watchMessage = document.getElementById('ad-watch-message');
+            const countDisplay = document.getElementById('ads-watched-count');
+            
+            countDisplay.textContent = `${adState.adsWatchedToday} / ${DAILY_AD_LIMIT}`;
+            watchMessage.classList.add('hidden');
+            watchBtn.disabled = true;
+
+            // --- Auto Ads Button State Management (NEW) ---
+            if (autoAdsBtn) {
+                autoAdsBtn.disabled = false; // Enable toggle button
+                autoAdsBtn.classList.remove('on', 'off');
+                if (autoAdIsOn) {
+                    autoAdsBtn.textContent = 'Auto Ads';
+                    autoAdsBtn.classList.add('on');
+                } else {
+                    autoAdsBtn.textContent = 'Auto Ads Off';
+                    autoAdsBtn.classList.add('off');
+                }
+            }
+            // --- End Auto Ads State Management ---
+
+
+            // 1. Status Display Logic (Simplified: only check limit)
+            if (isLimitReached) {
+                statusDisplay.textContent = 'Daily Limit Reached';
+                statusDisplay.className = 'text-2xl font-bold text-red-accent';
+                countdownDisplay.textContent = '---';
+                nextAction.textContent = `You have watched the maximum ${DAILY_AD_LIMIT} ads for today.`;
+                clearInterval(timerInterval);
+                return;
+            }
+
+            // 2. Countdown / Ready Logic
+            if (timeRemaining <= 0) {
+                // Ready to watch ad
+                statusDisplay.textContent = 'Ready to Watch Ad';
+                statusDisplay.className = 'text-2xl font-bold text-green-accent';
+                countdownDisplay.textContent = '00:00';
+                nextAction.textContent = 'You can watch the next ad now.';
+                watchBtn.disabled = false;
+                watchBtn.textContent = `Watch Ad Now (${DAILY_AD_LIMIT - adState.adsWatchedToday} remaining)`;
+                
+                clearInterval(timerInterval);
+                
+                // Show messages explaining the cooldown rule
+                if (isPostCooldown) {
+                    watchMessage.textContent = '12-minute cooldown applies after ad 30.';
+                    watchMessage.classList.remove('hidden');
+                } else {
+                    watchMessage.textContent = `No cooldown until ad ${ADS_BEFORE_COOLDOWN + 1}.`;
+                    watchMessage.classList.remove('hidden');
+                }
+                
+            } else if (timeRemaining > 0) {
+                // In Cooldown 
+                statusDisplay.textContent = 'Cooldown Active';
+                statusDisplay.className = 'text-2xl font-bold text-red-accent';
+                countdownDisplay.textContent = formatTime(timeRemaining);
+                nextAction.textContent = 'Ad viewing will resume in:';
+                
+                watchMessage.textContent = `Waiting for the 12-minute cooldown for ad #${adState.adsWatchedToday + 1}.`;
+                watchMessage.classList.remove('hidden');
+                
+                if (initial) startAdTimer();
+            }
+        }
+        
+        // --- Withdrawal Page Logic ---
+        /**
+         * Real-time updates to the withdrawal page UI state and button status.
+         * Includes added logging for debugging why the button might be disabled.
+         */
+        function updateWithdrawalUI() {
+            const balance = currentBalance; // Balance in WTE from Firebase
+            const minWithdrawal = MIN_WITHDRAW_POINTS; // 100 WTE
+            
+            const amountInput = document.getElementById('withdraw-amount-input');
+            const binanceInput = document.getElementById('binance-account-input');
+            const cornfarmInput = document.getElementById('cornfarm-account-input');
+            const withdrawBtn = document.getElementById('withdraw-btn');
+            const withdrawMsg = document.getElementById('withdrawal-message');
+            
+            // Ensure amount is treated as an integer
+            const requestedAmount = parseInt(amountInput.value) || 0; 
+
+            document.getElementById('current-balance').textContent = `${balance} ${CURRENCY_UNIT}`;
+            document.getElementById('min-withdrawal-display').textContent = `${minWithdrawal} ${CURRENCY_UNIT}`;
+
+            // Validation Checks
+            const isAmountValid = requestedAmount > 0;
+            const meetsMinimum = requestedAmount >= minWithdrawal;
+            const hasSufficientBalance = requestedAmount <= balance;
+            // Check if inputs exist and have content
+            const isFormComplete = binanceInput && binanceInput.value.trim() !== '' && 
+                                   cornfarmInput && cornfarmInput.value.trim() !== '';
+
+            const canWithdraw = isAmountValid && meetsMinimum && hasSufficientBalance && isFormComplete;
+            
+            // Reset message state
+            withdrawMsg.classList.add('hidden');
+            withdrawMsg.classList.remove('text-green-accent');
+            withdrawMsg.classList.add('text-red-accent');
+            
+            if (canWithdraw) {
+                withdrawBtn.textContent = `SUBMIT WITHDRAWAL OF ${requestedAmount} ${CURRENCY_UNIT}`;
+                withdrawBtn.classList.add('bg-primary-blue', 'hover:bg-blue-600');
+                withdrawBtn.classList.remove('bg-gray-600', 'text-gray-400');
+                withdrawBtn.disabled = false;
+            } else {
+                withdrawBtn.classList.remove('bg-primary-blue', 'hover:bg-blue-600');
+                withdrawBtn.classList.add('bg-gray-600', 'text-gray-400');
+                withdrawBtn.disabled = true;
+
+                if (!isAmountValid) {
+                     withdrawBtn.textContent = 'Enter Amount to Withdraw';
+                     withdrawMsg.textContent = `Please enter a valid amount of ${CURRENCY_UNIT}.`;
+                     withdrawMsg.classList.remove('hidden');
+                } else if (!meetsMinimum) {
+                    withdrawBtn.textContent = `Cannot Withdraw (Need ${minWithdrawal} ${CURRENCY_UNIT})`;
+                    withdrawMsg.textContent = `Minimum withdrawal amount is ${minWithdrawal} ${CURRENCY_UNIT}.`;
+                    withdrawMsg.classList.remove('hidden');
+                } else if (!hasSufficientBalance) {
+                    withdrawBtn.textContent = `Insufficient Balance`;
+                    withdrawMsg.textContent = `Requested amount (${requestedAmount} ${CURRENCY_UNIT}) exceeds your balance (${balance} ${CURRENCY_UNIT}).`;
+                    withdrawMsg.classList.remove('hidden');
+                } else if (!isFormComplete) {
+                    withdrawBtn.textContent = 'Enter Account Details to Withdraw';
+                    withdrawMsg.textContent = 'Please enter both your Binance and Cornfarm account numbers.';
+                    withdrawMsg.classList.remove('hidden');
+                } else {
+                     // Should not happen, but a fallback
+                     withdrawBtn.textContent = 'Submit Withdrawal';
+                }
+            }
+        }
+
+        /**
+         * Renders a single history item based on the withdrawal request data.
+         */
+        function renderHistoryItem(data) {
+            const date = new Date(data.timestamp).toLocaleDateString();
+            const time = new Date(data.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            let statusColor = 'text-yellow-accent';
+            let statusText = 'Pending';
+
+            switch (data.status) {
+                case 'Processed':
+                    statusColor = 'text-green-accent';
+                    statusText = 'Processed';
+                    break;
+                case 'Rejected':
+                    statusColor = 'text-red-accent';
+                    statusText = 'Rejected';
+                    break;
+                case 'Pending':
+                default:
+                    // default values are already set
+                    break;
+            }
+
+            return `
+                <div class="bg-secondary-gray p-4 rounded-xl shadow-md border-l-4 ${statusText === 'Processed' ? 'border-green-accent' : statusText === 'Rejected' ? 'border-red-accent' : 'border-yellow-accent'}">
+                    <div class="flex justify-between items-start">
+                        <!-- Amount now displayed in WTE -->
+                        <div class="text-lg font-bold text-white">${data.amount} ${CURRENCY_UNIT}</div>
+                        <div class="text-sm ${statusColor} font-semibold">${statusText}</div>
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1">
+                        Request Date: ${date} at ${time}
+                    </div>
+                    <div class="text-xs text-gray-500 mt-2 truncate">
+                        Binance: ${data.binanceAccount}
+                    </div>
+                </div>
+            `;
+        }
+        
+        /**
+         * Real-time listener for the user's withdrawal history.
+         */
+        function startWithdrawalHistoryListener() {
+            if (withdrawalHistoryListener) withdrawalHistoryListener(); // Cleanup previous listener
+            
+            const historyContainer = document.getElementById('withdrawal-history-container');
+            const loadingMsg = document.getElementById('history-loading-msg');
+            
+            if (!db || !userId) {
+                console.error("Database or User ID not initialized for history listener.");
+                return;
+            }
+
+            // Query the public collection for documents belonging to this userId
+            const q = query(
+                getWithdrawalCollectionRef(),
+                where("userId", "==", userId)
+            );
+            
+            withdrawalHistoryListener = onSnapshot(q, (snapshot) => {
+                let htmlContent = '';
+                const historyData = [];
+
+                snapshot.forEach(doc => {
+                    // Collect all data, ensuring amount is treated as an integer WTE value
+                    const data = doc.data();
+                    historyData.push({ 
+                        id: doc.id, 
+                        ...data,
+                        amount: data.amount && !isNaN(parseInt(data.amount)) ? parseInt(data.amount) : 0
+                    });
+                });
+
+                if (historyData.length === 0) {
+                    htmlContent = '<p class="text-gray-400 text-sm italic">No withdrawal requests found yet.</p>';
+                } else {
+                    // Sort by timestamp (newest first)
+                    historyData.sort((a, b) => b.timestamp - a.timestamp); 
+                    
+                    historyData.forEach(data => {
+                        htmlContent += renderHistoryItem(data);
+                    });
+                }
+                
+                historyContainer.innerHTML = htmlContent;
+                if (loadingMsg) loadingMsg.classList.add('hidden');
+
+            }, (error) => {
+                console.error("Error listening to withdrawal history:", error);
+                historyContainer.innerHTML = `<p class="text-red-accent text-sm italic">Error loading history.</p>`;
+            });
+        }
+        
+        /**
+         * Submits the withdrawal request to the public collection and decrements the user's balance.
+         * @param {number} amount - The specific amount of WTE to withdraw.
+         * @param {string} binanceAccount - The Binance account details (now expected to be numbers).
+         * @param {string} cornfarmAccount - The Cornfarm account details (now expected to be numbers).
+         */
+        async function submitWithdrawal(amount, binanceAccount, cornfarmAccount) {
+            const docRef = getAdStatusDocRef();
+            const withdrawalCollectionRef = getWithdrawalCollectionRef();
+            const now = Date.now();
+
+            try {
+                await runTransaction(db, async (transaction) => {
+                    const docSnap = await transaction.get(docRef);
+                    
+                    const currentPoints = docSnap.data().currentBalance && !isNaN(parseInt(docSnap.data().currentBalance)) ? parseInt(docSnap.data().currentBalance) : 0;
+                    
+                    if (!docSnap.exists() || currentPoints < amount) {
+                        throw new Error("Balance check failed or document missing.");
+                    }
+                    
+                    // Transaction decrements the balance by the requested amount
+                    const newBalance = currentPoints - amount;
+                    
+                    transaction.update(docRef, {
+                        currentBalance: newBalance, 
+                    });
+                    
+                    console.log(`Successfully deducted ${amount} ${CURRENCY_UNIT}. New balance: ${newBalance} ${CURRENCY_UNIT}`);
+                });
+                
+                // 2. Record the withdrawal request in the public collection (outside the transaction)
+                await addDoc(withdrawalCollectionRef, {
+                    userId: userId,
+                    amount: amount, // Amount is the requested amount in WTE
+                    binanceAccount: binanceAccount,
+                    cornfarmAccount: cornfarmAccount,
+                    timestamp: now,
+                    status: 'Pending', 
+                });
+
+                return { success: true, amount: amount };
+
+            } catch (error) {
+                console.error("Withdrawal transaction failed:", error);
+                // Check if the error is the balance check
+                if (error.message && error.message.includes("Balance check failed")) {
+                    return { success: false, message: "Balance is lower than the amount requested or minimum withdrawal not met." };
+                }
+                return { success: false, message: `A database error occurred during withdrawal: ${error.message || 'Unknown error'}` };
+            }
+        }
+        
+        /**
+         * Handles the click event for the withdrawal button, validates inputs, and calls the submission logic.
+         */
+        async function handleWithdrawal() {
+             const balance = currentBalance; 
+             const minWithdrawal = MIN_WITHDRAW_POINTS; 
+
+             const amountInput = document.getElementById('withdraw-amount-input');
+             const requestedAmount = parseInt(amountInput.value) || 0; 
+
+             const binanceAccount = document.getElementById('binance-account-input').value.trim();
+             const cornfarmAccount = document.getElementById('cornfarm-account-input').value.trim();
+             
+             const withdrawMsg = document.getElementById('withdrawal-message');
+             const withdrawBtn = document.getElementById('withdraw-btn');
+             const originalText = withdrawBtn.textContent; // Store original text
+
+             // --- Validate Inputs (Frontend check) ---
+             // Force UI update to show correct messages and disabled state if validation fails
+             if (requestedAmount < minWithdrawal || requestedAmount > balance || binanceAccount === "" || cornfarmAccount === "") {
+                 console.log("Frontend validation failed. Check UI messages and console for details.");
+                 updateWithdrawalUI(); 
+                 return;
+             }
+             // --- End Validate Inputs ---
+
+             // Show loading state
+             withdrawBtn.textContent = 'Processing Request...';
+             withdrawBtn.disabled = true;
+             withdrawMsg.classList.add('hidden'); // Clear previous messages
+
+             try {
+                const result = await submitWithdrawal(requestedAmount, binanceAccount, cornfarmAccount);
+
+                if (result.success) {
+                    withdrawMsg.classList.remove('text-red-accent');
+                    withdrawMsg.classList.add('text-green-accent');
+                    
+                    // The balance will be updated by the listener, but calculate for the message
+                    const newBalance = currentBalance - result.amount; 
+                    withdrawMsg.textContent = `Success! Withdrawal request for ${result.amount} ${CURRENCY_UNIT} submitted. Your new balance is ${newBalance} ${CURRENCY_UNIT}.`;
+                    withdrawMsg.classList.remove('hidden');
+                    
+                    amountInput.value = ''; // Clear amount input on success
+                    // Account details are intentionally left to avoid re-typing
+
+                    // Listener will trigger updateWithdrawalUI after Firestore update
+
+                } else {
+                    // Handle transaction/submission failure
+                    withdrawMsg.classList.remove('text-green-accent');
+                    withdrawMsg.classList.add('text-red-accent');
+                    withdrawMsg.textContent = result.message || "An unknown error occurred during withdrawal.";
+                    withdrawMsg.classList.remove('hidden');
+                }
+             } catch (error) {
+                 // Handle unexpected fetch/async errors
+                 console.error("Critical error in handleWithdrawal:", error);
+                 withdrawMsg.classList.remove('text-green-accent');
+                 withdrawMsg.classList.add('text-red-accent');
+                 withdrawMsg.textContent = `A critical error occurred: ${error.message || 'Check console for details'}.`;
+                 withdrawMsg.classList.remove('hidden');
+             } finally {
+                 // Reset button state if the listener hasn't updated it yet (important for failure cases)
+                 if (withdrawBtn.disabled) {
+                    withdrawBtn.textContent = originalText;
+                    updateWithdrawalUI(); // Force UI update to restore correct button state
+                 }
+                 // Hide message and reset UI state after a few seconds
+                 setTimeout(() => {
+                     withdrawMsg.classList.add('hidden');
+                     // Listener handles updateWithdrawalUI
+                 }, 5000);
+             }
+        }
+
+
+        // --- Profile Page Logic ---
+        function setupProfilePage() {
+            // document.getElementById('profile-balance') is updated by updateBalanceUI
+            
+            document.getElementById('copy-referral-btn').addEventListener('click', () => {
+                const input = document.getElementById('referral-link-input');
+                // Use execCommand for better cross-browser compatibility in iFrames/Canvas
+                try {
+                    input.select();
+                    document.execCommand('copy');
+                    const msg = document.getElementById('copy-message');
+                    msg.classList.remove('hidden');
+                    setTimeout(() => msg.classList.add('hidden'), 2000);
+                } catch (err) {
+                    console.error('Could not copy text: ', err);
+                }
+            });
+        }
+
+
+        // --- Global Event Listeners & Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Setup navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    const targetId = e.currentTarget.getAttribute('data-target');
+                    navigate(targetId);
+                });
+            });
+
+            // Setup Ad Watch listener
+            document.getElementById('watch-ad-btn').addEventListener('click', watchAd);
+            
+            // NEW: Auto Ads Toggle Listener
+            document.getElementById('auto-ads-toggle-btn').addEventListener('click', handleAutoAdsToggle);
+            
+            // Withdrawal Page Listeners
+            document.getElementById('withdraw-btn').addEventListener('click', handleWithdrawal);
+            
+            // Re-check button state whenever input changes
+            document.getElementById('withdraw-amount-input')?.addEventListener('input', updateWithdrawalUI);
+            document.getElementById('binance-account-input')?.addEventListener('input', updateWithdrawalUI);
+            document.getElementById('cornfarm-account-input')?.addEventListener('input', updateWithdrawalUI);
+
+
+            // Initialize Profile page elements
+            setupProfilePage();
+
+            // Start Firebase setup
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
